@@ -1,0 +1,11 @@
+Django>=6.0,<7.0
+psycopg[binary]>=3.2
+requests>=2.32
+gunicorn>=23.0
+whitenoise>=6.9
+
+# Testing and code quality
+pytest>=8.3
+pytest-django>=4.10
+responses>=0.25
+ruff>=0.11
