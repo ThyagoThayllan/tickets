@@ -15,6 +15,7 @@ htmlcov/
 staticfiles/
 media/
 *.sqlite3
+migrations/
 
 # Editors / OS
 .vscode/
