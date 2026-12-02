@@ -5,6 +5,7 @@ from django.db.models import CASCADE
 from django.db.models import DecimalField
 from django.db.models import F
 from django.db.models import ForeignKey
+from django.db.models import ImageField
 from django.db.models import PositiveIntegerField
 from django.db.models import Q
 from django.db.models.constraints import CheckConstraint
@@ -13,7 +14,6 @@ from django.db.models.fields import BooleanField
 from django.db.models.fields import CharField
 from django.db.models.fields import DateTimeField
 from django.db.models.fields import TextField
-from django.db.models.fields import URLField
 
 from tickets.models import BaseModel
 
@@ -21,7 +21,7 @@ from tickets.models import BaseModel
 class Event(BaseModel):
     description = TextField('Descrição', blank=True)
 
-    image_url = URLField('URL da imagem', blank=True)
+    image = ImageField('Imagem', blank=True, upload_to='events/')
 
     is_active = BooleanField('Ativo', default=True)
 
