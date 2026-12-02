@@ -16,6 +16,8 @@ services:
 
   web:
     build: .
+    stdin_open: true
+    tty: true
     # Applies migrations and starts the development server.
     # Compose waits for the Postgres healthcheck before running this command.
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
