@@ -1,4 +1,6 @@
 from django.conf import settings
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import UserPassesTestMixin
 from django.shortcuts import redirect
 from django.shortcuts import resolve_url
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -27,3 +29,10 @@ class RedirectAfterAuthenticationMixin:
         )
 
         return next_url if is_safe_url else resolve_url(settings.LOGIN_REDIRECT_URL)
+
+
+class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Anonymous users go to the login page; logged users that are not staff get a 403."""
+
+    def test_func(self):
+        return self.request.user.is_staff

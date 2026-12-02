@@ -14,6 +14,7 @@ from django.views.generic import TemplateView
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('conta/', include('accounts.urls')),
+    path('', include('events.urls')),
     # Temporary home page, replaced by the event list in the next step
     path('', TemplateView.as_view(template_name='home.html'), name='home'),
 ]
