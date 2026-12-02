@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Gerenciar eventos{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h3 mb-0">Gerenciar eventos</h1>
+        <a class="btn btn-primary" href="{% url 'events:manage-create' %}">Novo evento</a>
+    </div>
+
+    {% if events %}
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Imagem</th>
+                            <th scope="col">Nome</th>
+                            <th scope="col">Data e hora</th>
+                            <th scope="col">Local</th>
+                            <th scope="col">Situação</th>
+                            <th scope="col" class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                            <tr>
+                                <td>
+                                    {% if event.image %}
+                                        <img
+                                            alt="{{ event.name }}"
+                                            class="rounded"
+                                            height="48"
+                                            src="{{ event.image.url }}"
+                                            style="object-fit: cover;"
+                                            width="72"
+                                        >
+                                    {% else %}
+                                        <span class="text-body-secondary small">Sem imagem</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ event.name }}</td>
+                                <td>{{ event.starts_at|date:'d/m/Y H:i' }}</td>
+                                <td>{{ event.venue }}</td>
+                                <td>
+                                    {% if event.is_active %}
+                                        <span class="badge text-bg-success">Ativo</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Inativo</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a
+                                        class="btn btn-outline-primary btn-sm"
+                                        href="{% url 'events:manage-update' event.uuid %}"
+                                    >
+                                        Editar
+                                    </a>
+                                    <a
+                                        class="btn btn-outline-danger btn-sm"
+                                        href="{% url 'events:manage-delete' event.uuid %}"
+                                    >
+                                        Excluir
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center text-body-secondary py-5">
+            <p class="mb-3">Nenhum evento cadastrado ainda.</p>
+            <a class="btn btn-primary" href="{% url 'events:manage-create' %}">
+                Cadastrar o primeiro evento
+            </a>
+        </div>
+    {% endif %}
+{% endblock %}
