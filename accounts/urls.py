@@ -8,6 +8,6 @@ app_name = 'accounts'
 
 urlpatterns = [
     path('criar/', UserSignUpView.as_view(), name='signup'),
-    path('logar/', UserLoginView.as_view(), name='login'),
+    path('entrar/', UserLoginView.as_view(), name='login'),
     path('sair/', UserLogoutView.as_view(), name='logout'),
 ]
