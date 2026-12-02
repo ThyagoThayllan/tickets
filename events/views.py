@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.contrib import messages
 from django.db.models import ProtectedError
 from django.http import HttpRequest
@@ -54,12 +56,8 @@ class EventCreate(StaffRequiredMixin, TemplateView):
 
 
 class EventDelete(StaffRequiredMixin, TemplateView):
-    template_name = 'events/management/confirm_delete.html'
-
     def get(self, request: HttpRequest, event_uuid) -> HttpResponse:
-        event = get_object_or_404(Event, uuid=event_uuid)
-
-        return render(request, self.template_name, {'event': event})
+        return redirect('events:manage-list')
 
     def post(self, request: HttpRequest, event_uuid) -> HttpResponseRedirect:
         event = get_object_or_404(Event, uuid=event_uuid)

@@ -56,12 +56,16 @@
                                     >
                                         Editar
                                     </a>
-                                    <a
+                                    <button
                                         class="btn btn-outline-danger btn-sm"
-                                        href="{% url 'events:manage-delete' event.uuid %}"
+                                        data-bs-target="#delete-event-modal"
+                                        data-bs-toggle="modal"
+                                        data-delete-url="{% url 'events:manage-delete' event.uuid %}"
+                                        data-event-name="{{ event.name }}"
+                                        type="button"
                                     >
                                         Excluir
-                                    </a>
+                                    </button>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -77,4 +81,51 @@
             </a>
         </div>
     {% endif %}
+
+    <div
+        aria-hidden="true"
+        aria-labelledby="delete-event-title"
+        class="modal fade"
+        id="delete-event-modal"
+        tabindex="-1"
+    >
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="delete-event-form" method="post">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="delete-event-title">Excluir evento</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        Tem certeza de que deseja excluir o evento
+                        <strong id="delete-event-name"></strong>? Os lotes de ingressos dele também
+                        serão excluídos. Esta ação não pode ser desfeita.
+                    </p>
+                    <p class="text-body-secondary small mb-0">
+                        Se o evento já tiver pedidos, ele não pode ser excluído. Nesse caso,
+                        desmarque "Ativo" na edição para tirá-lo do ar.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-danger">Excluir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts_inline %}
+    <script>
+        $('#delete-event-modal').on('show.bs.modal', event => {
+            const button = $(event.relatedTarget);
+
+            $('#delete-event-form').attr('action', button.data('delete-url'));
+
+            $('#delete-event-name').text(button.data('event-name'));
+        });
+    </script>
 {% endblock %}
