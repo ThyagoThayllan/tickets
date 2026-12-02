@@ -22,7 +22,7 @@ from accounts.mixins import RedirectAfterAuthenticationMixin
 
 @method_decorator(sensitive_post_parameters(), name='dispatch')
 @method_decorator(never_cache, name='dispatch')
-class UserLoginView(AnonymousOnlyMixin, RedirectAfterAuthenticationMixin, TemplateView):
+class Login(AnonymousOnlyMixin, RedirectAfterAuthenticationMixin, TemplateView):
     template_name = 'accounts/login.html'
 
     def get(self, request: HttpRequest) -> HttpResponse:
@@ -43,7 +43,7 @@ class UserLoginView(AnonymousOnlyMixin, RedirectAfterAuthenticationMixin, Templa
         return redirect(self.get_next_url(request))
 
 
-class UserLogoutView(View):
+class Logout(View):
     def post(self, request: HttpRequest) -> HttpResponseRedirect:
         logout(request)
 
@@ -54,7 +54,7 @@ class UserLogoutView(View):
 
 @method_decorator(sensitive_post_parameters(), name='dispatch')
 @method_decorator(never_cache, name='dispatch')
-class UserSignUpView(AnonymousOnlyMixin, RedirectAfterAuthenticationMixin, TemplateView):
+class SignUp(AnonymousOnlyMixin, RedirectAfterAuthenticationMixin, TemplateView):
     template_name = 'accounts/signup.html'
 
     def get(self, request: HttpRequest) -> HttpResponse:
