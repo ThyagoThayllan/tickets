@@ -14,6 +14,8 @@ import os
 from decimal import Decimal
 from pathlib import Path
 
+from django.contrib.messages import constants as message_levels
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -41,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'accounts',
     'events',
     'orders',
     'payments',
@@ -130,9 +133,16 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 
 
 # Authentication redirects
-LOGIN_URL = '/accounts/login/'
-LOGIN_REDIRECT_URL = '/'
-LOGOUT_REDIRECT_URL = '/'
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'home'
+
+
+# Messages
+# Bootstrap calls the "error" level "danger"
+MESSAGE_TAGS = {
+    message_levels.ERROR: 'danger',
+}
 
 
 # Email
