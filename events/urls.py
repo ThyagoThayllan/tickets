@@ -11,31 +11,31 @@ from events.views import TicketBatchUpdate
 app_name = 'events'
 
 urlpatterns = [
-    path('gerenciar/eventos/', ManageEvents.as_view(), name='manage-list'),
-    path('gerenciar/eventos/novo/', EventCreate.as_view(), name='manage-create'),
+    path('gerenciar/eventos/', ManageEvents.as_view(), name='manage-events'),
+    path('gerenciar/eventos/novo/', EventCreate.as_view(), name='event-create'),
     path(
         'gerenciar/eventos/<uuid:event_uuid>/editar/',
         EventUpdate.as_view(),
-        name='manage-update',
+        name='event-update',
     ),
     path(
         'gerenciar/eventos/<uuid:event_uuid>/excluir/',
         EventDelete.as_view(),
-        name='manage-delete',
+        name='event-delete',
     ),
     path(
         'gerenciar/eventos/<uuid:event_uuid>/lotes/novo/',
         TicketBatchCreate.as_view(),
-        name='manage-batch-create',
+        name='ticket-batch-create',
     ),
     path(
         'gerenciar/eventos/lotes/<uuid:ticket_batch_uuid>/editar/',
         TicketBatchUpdate.as_view(),
-        name='manage-batch-update',
+        name='ticket-batch-update',
     ),
     path(
         'gerenciar/eventos/lotes/<uuid:ticket_batch_uuid>/excluir/',
         TicketBatchDelete.as_view(),
-        name='manage-batch-delete',
+        name='ticket-batch-delete',
     ),
 ]

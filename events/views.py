@@ -74,12 +74,12 @@ class EventCreate(StaffRequiredMixin, TemplateView):
 
         messages.success(request, 'Evento criado com sucesso.')
 
-        return redirect('events:manage-list')
+        return redirect('events:manage-events')
 
 
 class EventDelete(StaffRequiredMixin, TemplateView):
     def get(self, request: HttpRequest, event_uuid) -> HttpResponse:
-        return redirect('events:manage-list')
+        return redirect('events:manage-events')
 
     def post(self, request: HttpRequest, event_uuid) -> HttpResponseRedirect:
         event = get_object_or_404(Event, uuid=event_uuid)
@@ -92,7 +92,7 @@ class EventDelete(StaffRequiredMixin, TemplateView):
                 ' do ar.'
             )
             messages.error(request, error_message)
-            return redirect('events:manage-update', event_uuid=event.uuid)
+            return redirect('events:event-update', event_uuid=event.uuid)
 
         if image_name := event.image.name:
             image_storage = event.image.storage
@@ -100,7 +100,7 @@ class EventDelete(StaffRequiredMixin, TemplateView):
 
         messages.success(request, 'Evento excluído com sucesso.')
 
-        return redirect('events:manage-list')
+        return redirect('events:manage-events')
 
 
 class EventUpdate(StaffRequiredMixin, TemplateView):
@@ -148,7 +148,7 @@ class EventUpdate(StaffRequiredMixin, TemplateView):
 
         messages.success(request, 'Evento atualizado com sucesso.')
 
-        return redirect('events:manage-list')
+        return redirect('events:manage-events')
 
 
 class ManageEvents(StaffRequiredMixin, TemplateView):
@@ -164,7 +164,7 @@ class TicketBatchCreate(StaffRequiredMixin, TemplateView):
     template_name = 'events/management/event-form.html'
 
     def get(self, request: HttpRequest, event_uuid) -> HttpResponse:
-        return redirect('events:manage-update', event_uuid=event_uuid)
+        return redirect('events:event-update', event_uuid=event_uuid)
 
     def post(self, request: HttpRequest, event_uuid) -> HttpResponse | HttpResponseRedirect:
         event = get_object_or_404(Event, uuid=event_uuid)
@@ -185,12 +185,12 @@ class TicketBatchCreate(StaffRequiredMixin, TemplateView):
 
         messages.success(request, 'Lote criado com sucesso.')
 
-        return redirect('events:manage-update', event_uuid=event.uuid)
+        return redirect('events:event-update', event_uuid=event.uuid)
 
 
 class TicketBatchDelete(StaffRequiredMixin, TemplateView):
     def get(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponse:
-        return redirect('events:manage-list')
+        return redirect('events:manage-events')
 
     def post(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponseRedirect:
         ticket_batch = get_object_or_404(TicketBatch, uuid=ticket_batch_uuid)
@@ -205,11 +205,11 @@ class TicketBatchDelete(StaffRequiredMixin, TemplateView):
                 'de vendê-lo.'
             )
             messages.error(request, error_message)
-            return redirect('events:manage-update', event_uuid=event_uuid)
+            return redirect('events:event-update', event_uuid=event_uuid)
 
         messages.success(request, 'Lote excluído com sucesso.')
 
-        return redirect('events:manage-update', event_uuid=event_uuid)
+        return redirect('events:event-update', event_uuid=event_uuid)
 
 
 class TicketBatchUpdate(StaffRequiredMixin, TemplateView):
@@ -218,7 +218,7 @@ class TicketBatchUpdate(StaffRequiredMixin, TemplateView):
     def get(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponse:
         ticket_batch = get_object_or_404(TicketBatch, uuid=ticket_batch_uuid)
 
-        return redirect('events:manage-update', event_uuid=ticket_batch.event.uuid)
+        return redirect('events:event-update', event_uuid=ticket_batch.event.uuid)
 
     def post(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponse | HttpResponseRedirect:
         ticket_batch = get_object_or_404(TicketBatch, uuid=ticket_batch_uuid)
@@ -247,4 +247,4 @@ class TicketBatchUpdate(StaffRequiredMixin, TemplateView):
 
         messages.success(request, 'Lote atualizado com sucesso.')
 
-        return redirect('events:manage-update', event_uuid=event.uuid)
+        return redirect('events:event-update', event_uuid=event.uuid)

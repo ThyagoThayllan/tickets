@@ -14,7 +14,7 @@
 
                     <form
                         method="post"
-                        {% if event %}action="{% url 'events:manage-update' event.uuid %}"{% endif %}
+                        {% if event %}action="{% url 'events:event-update' event.uuid %}"{% endif %}
                         enctype="multipart/form-data"
                         novalidate
                     >
@@ -95,7 +95,7 @@
                         <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
                             <a
                                 class="btn btn-outline-secondary"
-                                href="{% url 'events:manage-list' %}"
+                                href="{% url 'events:manage-events' %}"
                             >
                                 Cancelar
                             </a>
@@ -164,7 +164,7 @@
                                                         data-batch-name="{{ ticket_batch.name }}"
                                                         data-batch-price="{{ ticket_batch.price|unlocalize }}"
                                                         data-batch-quantity-total="{{ ticket_batch.quantity_total|unlocalize }}"
-                                                        data-update-url="{% url 'events:manage-batch-update' ticket_batch.uuid %}"
+                                                        data-update-url="{% url 'events:ticket-batch-update' ticket_batch.uuid %}"
                                                         type="button"
                                                     >
                                                         Editar
@@ -173,7 +173,7 @@
                                                         class="btn btn-outline-danger btn-sm"
                                                         data-bs-target="#delete-batch-modal"
                                                         data-bs-toggle="modal"
-                                                        data-delete-url="{% url 'events:manage-batch-delete' ticket_batch.uuid %}"
+                                                        data-delete-url="{% url 'events:ticket-batch-delete' ticket_batch.uuid %}"
                                                         data-batch-name="{{ ticket_batch.name }}"
                                                         type="button"
                                                     >
@@ -198,7 +198,7 @@
         <div class="modal fade" id="create-batch-modal" tabindex="-1" aria-labelledby="create-batch-title" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <form
-                    action="{% url 'events:manage-batch-create' event.uuid %}"
+                    action="{% url 'events:ticket-batch-create' event.uuid %}"
                     class="modal-content"
                     method="post"
                     novalidate
