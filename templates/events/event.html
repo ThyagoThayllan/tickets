@@ -3,7 +3,9 @@
 {% block title %}{{ event.name }}{% endblock %}
 
 {% block content %}
-    <a class="d-inline-block mb-3" href="{% url 'events:events' %}">Voltar para os eventos</a>
+    <a class="d-inline-block mb-3 text-decoration-none" href="{% url 'events:events' %}">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar
+    </a>
 
     <div class="row g-4">
         <div class="col-12 col-lg-7">
