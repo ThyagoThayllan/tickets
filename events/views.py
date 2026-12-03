@@ -124,6 +124,7 @@ class EventUpdate(StaffRequiredMixin, TemplateView):
             'event': event,
             'event_form': EventForm(initial=self.get_initial_data(event)),
             'ticket_batch_form': TicketBatchForm(),
+            'ticket_batch_update_form': TicketBatchForm(auto_id='edit_ticket_batch_%s'),
         }
 
         return render(request, self.template_name, context)
@@ -138,6 +139,7 @@ class EventUpdate(StaffRequiredMixin, TemplateView):
                 'event': event,
                 'event_form': event_form,
                 'ticket_batch_form': TicketBatchForm(),
+                'ticket_batch_update_form': TicketBatchForm(auto_id='edit_ticket_batch_%s'),
             }
 
             return render(request, self.template_name, context)
@@ -174,6 +176,7 @@ class TicketBatchCreate(StaffRequiredMixin, TemplateView):
                 'event': event,
                 'event_form': EventForm(initial=EventUpdate.get_initial_data(event)),
                 'ticket_batch_form': ticket_batch_form,
+                'ticket_batch_update_form': TicketBatchForm(auto_id='edit_ticket_batch_%s'),
             }
 
             return render(request, self.template_name, context)
@@ -192,6 +195,8 @@ class TicketBatchDelete(StaffRequiredMixin, TemplateView):
     def post(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponseRedirect:
         ticket_batch = get_object_or_404(TicketBatch, uuid=ticket_batch_uuid)
 
+        event_uuid = ticket_batch.event.uuid
+
         try:
             ticket_batch.delete()
         except ProtectedError:
@@ -200,50 +205,46 @@ class TicketBatchDelete(StaffRequiredMixin, TemplateView):
                 'de vendê-lo.'
             )
             messages.error(request, error_message)
-            return redirect('events:manage-update', event_uuid=ticket_batch.event.uuid)
+            return redirect('events:manage-update', event_uuid=event_uuid)
 
         messages.success(request, 'Lote excluído com sucesso.')
 
-        return redirect('events:manage-update', event_uuid=ticket_batch.event.uuid)
+        return redirect('events:manage-update', event_uuid=event_uuid)
 
 
 class TicketBatchUpdate(StaffRequiredMixin, TemplateView):
-    template_name = 'events/management/ticket-batch-form.html'
-
-    @staticmethod
-    def _get_initial_data(ticket_batch: TicketBatch) -> dict:
-        return {
-            'is_active': ticket_batch.is_active,
-            'name': ticket_batch.name,
-            'price': ticket_batch.price,
-            'quantity_total': ticket_batch.quantity_total,
-        }
+    template_name = 'events/management/event-form.html'
 
     def get(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponse:
         ticket_batch = get_object_or_404(TicketBatch, uuid=ticket_batch_uuid)
 
-        form = TicketBatchForm(initial=self._get_initial_data(ticket_batch))
-
-        context = {'form': form, 'event': ticket_batch.event, 'ticket_batch': ticket_batch}
-
-        return render(request, self.template_name, context)
+        return redirect('events:manage-update', event_uuid=ticket_batch.event.uuid)
 
     def post(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponse | HttpResponseRedirect:
         ticket_batch = get_object_or_404(TicketBatch, uuid=ticket_batch_uuid)
 
-        form = TicketBatchForm(
+        event = ticket_batch.event
+
+        ticket_batch_update_form = TicketBatchForm(
             request.POST,
-            event=ticket_batch.event,
+            auto_id='edit_ticket_batch_%s',
+            event=event,
             ticket_batch=ticket_batch,
         )
 
-        if not form.is_valid():
-            context = {'form': form, 'event': ticket_batch.event, 'ticket_batch': ticket_batch}
+        if not ticket_batch_update_form.is_valid():
+            context = {
+                'event': event,
+                'event_form': EventForm(initial=EventUpdate.get_initial_data(event)),
+                'ticket_batch_form': TicketBatchForm(),
+                'ticket_batch_update_form': ticket_batch_update_form,
+                'ticket_batch_update_url': request.path,
+            }
 
             return render(request, self.template_name, context)
 
-        save_ticket_batch_from_form(form.cleaned_data, ticket_batch.event, ticket_batch)
+        save_ticket_batch_from_form(ticket_batch_update_form.cleaned_data, event, ticket_batch)
 
         messages.success(request, 'Lote atualizado com sucesso.')
 
-        return redirect('events:manage-update', event_uuid=ticket_batch.event.uuid)
+        return redirect('events:manage-update', event_uuid=event.uuid)

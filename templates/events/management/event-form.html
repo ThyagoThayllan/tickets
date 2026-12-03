@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load l10n %}
 
 {% block title %}{% if event %}Editar evento{% else %}Novo evento{% endif %}{% endblock %}
 
@@ -155,12 +156,19 @@
                                                     {% endif %}
                                                 </td>
                                                 <td class="text-end text-nowrap">
-                                                    <a
+                                                    <button
                                                         class="btn btn-outline-primary btn-sm"
-                                                        href="{% url 'events:manage-batch-update' ticket_batch.uuid %}"
+                                                        data-bs-target="#update-batch-modal"
+                                                        data-bs-toggle="modal"
+                                                        data-batch-is-active="{{ ticket_batch.is_active|yesno:'true,false' }}"
+                                                        data-batch-name="{{ ticket_batch.name }}"
+                                                        data-batch-price="{{ ticket_batch.price|unlocalize }}"
+                                                        data-batch-quantity-total="{{ ticket_batch.quantity_total|unlocalize }}"
+                                                        data-update-url="{% url 'events:manage-batch-update' ticket_batch.uuid %}"
+                                                        type="button"
                                                     >
                                                         Editar
-                                                    </a>
+                                                    </button>
                                                     <button
                                                         class="btn btn-outline-danger btn-sm"
                                                         data-bs-target="#delete-batch-modal"
@@ -251,6 +259,71 @@
             </div>
         </div>
 
+        <div class="modal fade" id="update-batch-modal" tabindex="-1" aria-labelledby="update-batch-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form
+                    action="{{ ticket_batch_update_url }}"
+                    class="modal-content"
+                    id="update-batch-form"
+                    method="post"
+                    novalidate
+                >
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="update-batch-title">Editar lote</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ ticket_batch_update_form.name.id_for_label }}">
+                                {{ ticket_batch_update_form.name.label }}
+                            </label>
+                            {{ ticket_batch_update_form.name }}
+                            {% for error in ticket_batch_update_form.name.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12 col-sm-6 mb-3">
+                                <label class="form-label" for="{{ ticket_batch_update_form.price.id_for_label }}">
+                                    {{ ticket_batch_update_form.price.label }}
+                                </label>
+                                {{ ticket_batch_update_form.price }}
+                                {% for error in ticket_batch_update_form.price.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-6 mb-3">
+                                <label class="form-label" for="{{ ticket_batch_update_form.quantity_total.id_for_label }}">
+                                    {{ ticket_batch_update_form.quantity_total.label }}
+                                </label>
+                                {{ ticket_batch_update_form.quantity_total }}
+                                {% for error in ticket_batch_update_form.quantity_total.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="form-check">
+                            {{ ticket_batch_update_form.is_active }}
+                            <label class="form-check-label" for="{{ ticket_batch_update_form.is_active.id_for_label }}">
+                                {{ ticket_batch_update_form.is_active.label }}
+                            </label>
+                            <div class="form-text">{{ ticket_batch_update_form.is_active.help_text }}</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div class="modal fade" id="delete-batch-modal" tabindex="-1" aria-labelledby="delete-batch-title" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <form class="modal-content" id="delete-batch-form" method="post">
@@ -289,6 +362,29 @@
             $('#delete-batch-name').text(button.data('batch-name'));
             $('#delete-batch-form').attr('action', button.data('delete-url'));
         });
+
+        $('#update-batch-modal').on('show.bs.modal', function (event) {
+            // Without a button, the modal was opened to show the errors of the submitted values
+            if (!event.relatedTarget) {
+                return;
+            }
+
+            const button = $(event.relatedTarget);
+            const form = $('#update-batch-form');
+
+            form.attr('action', button.data('update-url'));
+            form.find('.invalid-feedback').remove();
+            form.find('.is-invalid').removeClass('is-invalid');
+
+            $('#edit_ticket_batch_name').val(button.attr('data-batch-name'));
+            $('#edit_ticket_batch_price').val(button.attr('data-batch-price'));
+            $('#edit_ticket_batch_quantity_total').val(button.attr('data-batch-quantity-total'));
+            $('#edit_ticket_batch_is_active').prop('checked', button.data('batch-is-active'));
+        });
+
+        {% if ticket_batch_update_form.errors %}
+            bootstrap.Modal.getOrCreateInstance('#update-batch-modal').show();
+        {% endif %}
 
         {% if ticket_batch_form.errors %}
             bootstrap.Modal.getOrCreateInstance('#create-batch-modal').show();
