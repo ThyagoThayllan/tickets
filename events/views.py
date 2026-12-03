@@ -13,17 +13,19 @@ from django.views.generic import TemplateView
 
 from accounts.mixins import StaffRequiredMixin
 from events.forms import EventForm
+from events.forms import TicketBatchForm
 from events.models import Event
+from events.models import TicketBatch
 
 
-def save_event_from_form(cleaned_data: dict, event: Event | None = None) -> None:
+def save_event_from_form(data: dict, event: Event | None = None) -> None:
     """Copies the validated form data to the event and saves it, handling the image upload."""
     event = event or Event()
 
     for field in ['description', 'is_active', 'name', 'starts_at', 'venue']:
-        setattr(event, field, cleaned_data[field])
+        setattr(event, field, data[field])
 
-    image = cleaned_data['image']
+    image = data['image']
 
     if image is False:
         # NOTE (@thyago_thayllan): When the "Limpar" checkbox was marked.
@@ -34,6 +36,26 @@ def save_event_from_form(cleaned_data: dict, event: Event | None = None) -> None
         event.image = image
 
     event.save()
+
+
+def save_ticket_batch_from_form(
+    data: dict,
+    event: Event,
+    ticket_batch: TicketBatch | None = None,
+) -> None:
+    """Copies the validated form data to the ticket batch and saves it."""
+    ticket_batch = ticket_batch or TicketBatch(event=event)
+
+    fields_to_update = ['is_active', 'name', 'price', 'quantity_total']
+
+    for field_to_update in fields_to_update:
+        setattr(ticket_batch, field_to_update, data[field_to_update])
+
+    # NOTE (@thyago_thayllan): This is done to prevent the "quantity_sold" field being overwritten
+    #                          when a sale occurs during this process, on TicketBatch update.
+    update_fields = [*fields_to_update, 'updated_at'] if ticket_batch.pk else None
+
+    ticket_batch.save(update_fields=update_fields)
 
 
 class EventCreate(StaffRequiredMixin, TemplateView):
@@ -67,7 +89,7 @@ class EventDelete(StaffRequiredMixin, TemplateView):
         except ProtectedError:
             error_message = (
                 'Este evento já tem pedidos e não pode ser excluído. Desmarque "Ativo" para tirá-lo'
-                'do ar.'
+                ' do ar.'
             )
             messages.error(request, error_message)
             return redirect('events:manage-update', event_uuid=event.uuid)
@@ -124,3 +146,93 @@ class ManageEvents(StaffRequiredMixin, TemplateView):
         context = {'events': Event.objects.all().order_by('-created_at')}
 
         return render(request, self.template_name, context)
+
+
+class TicketBatchCreate(StaffRequiredMixin, TemplateView):
+    template_name = 'events/management/ticket-batch-form.html'
+
+    def get(self, request: HttpRequest, event_uuid) -> HttpResponse:
+        context = {
+            'event': get_object_or_404(Event, uuid=event_uuid),
+            'form': TicketBatchForm(),
+        }
+
+        return render(request, self.template_name, context)
+
+    def post(self, request: HttpRequest, event_uuid) -> HttpResponse | HttpResponseRedirect:
+        event = get_object_or_404(Event, uuid=event_uuid)
+
+        form = TicketBatchForm(request.POST, event=event)
+
+        if not form.is_valid():
+            return render(request, self.template_name, {'form': form, 'event': event})
+
+        save_ticket_batch_from_form(form.cleaned_data, event)
+
+        messages.success(request, 'Lote criado com sucesso.')
+
+        return redirect('events:manage-update', event_uuid=event.uuid)
+
+
+class TicketBatchDelete(StaffRequiredMixin, TemplateView):
+    def get(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponse:
+        return redirect('events:manage-list')
+
+    def post(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponseRedirect:
+        ticket_batch = get_object_or_404(TicketBatch, uuid=ticket_batch_uuid)
+
+        try:
+            ticket_batch.delete()
+        except ProtectedError:
+            error_message = (
+                'Este lote já tem pedidos e não pode ser excluído. Desmarque "Ativo" para parar '
+                'de vendê-lo.'
+            )
+            messages.error(request, error_message)
+            return redirect('events:manage-update', event_uuid=ticket_batch.event.uuid)
+
+        messages.success(request, 'Lote excluído com sucesso.')
+
+        return redirect('events:manage-update', event_uuid=ticket_batch.event.uuid)
+
+
+class TicketBatchUpdate(StaffRequiredMixin, TemplateView):
+    template_name = 'events/management/ticket-batch-form.html'
+
+    @staticmethod
+    def _get_initial_data(ticket_batch: TicketBatch) -> dict:
+        return {
+            'is_active': ticket_batch.is_active,
+            'name': ticket_batch.name,
+            'price': ticket_batch.price,
+            'quantity_total': ticket_batch.quantity_total,
+        }
+
+    def get(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponse:
+        ticket_batch = get_object_or_404(TicketBatch, uuid=ticket_batch_uuid)
+
+        form = TicketBatchForm(initial=self._get_initial_data(ticket_batch))
+
+        context = {'form': form, 'event': ticket_batch.event, 'ticket_batch': ticket_batch}
+
+        return render(request, self.template_name, context)
+
+    def post(self, request: HttpRequest, ticket_batch_uuid) -> HttpResponse | HttpResponseRedirect:
+        ticket_batch = get_object_or_404(TicketBatch, uuid=ticket_batch_uuid)
+
+        form = TicketBatchForm(
+            request.POST,
+            event=ticket_batch.event,
+            ticket_batch=ticket_batch,
+        )
+
+        if not form.is_valid():
+            context = {'form': form, 'event': ticket_batch.event, 'ticket_batch': ticket_batch}
+
+            return render(request, self.template_name, context)
+
+        save_ticket_batch_from_form(form.cleaned_data, ticket_batch.event, ticket_batch)
+
+        messages.success(request, 'Lote atualizado com sucesso.')
+
+        return redirect('events:manage-update', event_uuid=ticket_batch.event.uuid)
