@@ -73,3 +73,12 @@ class OrderDetail(LoginRequiredMixin, TemplateView):
         )
 
         return render(request, self.template_name, {'order': order})
+
+
+class Orders(LoginRequiredMixin, TemplateView):
+    template_name = 'orders/orders.html'
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+        orders = Order.objects.select_related('ticket_batch__event').filter(user=request.user)
+
+        return render(request, self.template_name, {'orders': orders})
