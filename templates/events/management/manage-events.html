@@ -39,7 +39,14 @@
                                         <span class="text-body-secondary small">Sem imagem</span>
                                     {% endif %}
                                 </td>
-                                <td>{{ event.name }}</td>
+                                <td>
+                                    <a
+                                        class="text-decoration-none"
+                                        href="{% url 'events:manage-update' event.uuid %}"
+                                    >
+                                        {{ event.name }}
+                                    </a>
+                                </td>
                                 <td>{{ event.starts_at|date:'d/m/Y H:i' }}</td>
                                 <td>{{ event.venue }}</td>
                                 <td>
