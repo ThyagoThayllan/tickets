@@ -19,6 +19,7 @@ from events.forms import EventForm
 from events.forms import TicketBatchForm
 from events.models import Event
 from events.models import TicketBatch
+from orders.models import MAX_TICKETS_PER_ORDER
 
 
 def save_event_from_form(data: dict, event: Event | None = None) -> None:
@@ -119,6 +120,7 @@ class EventDetail(TemplateView):
 
         context = {
             'event': event,
+            'max_tickets_per_order': MAX_TICKETS_PER_ORDER,
             'ticket_batches': event.ticket_batches.filter(is_active=True),
         }
 

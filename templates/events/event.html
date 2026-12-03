@@ -26,9 +26,11 @@
                     <h2 class="h5 mb-0">Ingressos</h2>
                 </div>
 
+                <div class="alert alert-danger rounded-0 mb-0 d-none" id="purchase-error" role="alert"></div>
+
                 <ul class="list-group list-group-flush">
                     {% for ticket_batch in ticket_batches %}
-                        <li class="list-group-item d-flex justify-content-between align-items-center gap-3 py-3">
+                        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
                             <div>
                                 <div class="fw-semibold">{{ ticket_batch.name }}</div>
                                 <div>R$ {{ ticket_batch.price }}</div>
@@ -39,12 +41,36 @@
                                 {% endif %}
                             </div>
 
-                            {% if ticket_batch.quantity_available %}
-                                <button type="button" class="btn btn-primary btn-sm" disabled>
-                                    Comprar
-                                </button>
-                            {% else %}
+                            {% if not ticket_batch.quantity_available %}
                                 <span class="badge text-bg-secondary">Esgotado</span>
+                            {% elif user.is_authenticated %}
+                                <form
+                                    action="{% url 'orders:order-create' %}"
+                                    class="purchase-form d-flex gap-2"
+                                    method="post"
+                                >
+                                    {% csrf_token %}
+                                    <input name="ticket_batch_uuid" type="hidden" value="{{ ticket_batch.uuid }}">
+                                    <input
+                                        aria-label="Quantidade de ingressos {{ ticket_batch.name }}"
+                                        class="form-control form-control-sm"
+                                        max="{{ max_tickets_per_order }}"
+                                        min="1"
+                                        name="quantity"
+                                        required
+                                        style="width: 5rem;"
+                                        type="number"
+                                        value="1"
+                                    >
+                                    <button type="submit" class="btn btn-primary btn-sm">Comprar</button>
+                                </form>
+                            {% else %}
+                                <a
+                                    class="btn btn-outline-primary btn-sm"
+                                    href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
+                                >
+                                    Entrar para comprar
+                                </a>
                             {% endif %}
                         </li>
                     {% empty %}
@@ -53,13 +79,38 @@
                         </li>
                     {% endfor %}
                 </ul>
-
-                {% if ticket_batches %}
-                    <div class="card-footer small text-body-secondary">
-                        A compra será liberada em breve.
-                    </div>
-                {% endif %}
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block scripts_inline %}
+    <script>
+        $('.purchase-form').on('submit', function (event) {
+            event.preventDefault();
+
+            const form = $(this);
+            const errorAlert = $('#purchase-error');
+
+            errorAlert.addClass('d-none');
+
+            $.ajax({
+                data: form.serialize(),
+                method: 'POST',
+                url: form.attr('action'),
+            })
+                .done(function (response) {
+                    window.location.assign(response.redirect_url);
+                })
+                .fail(function (request) {
+                    const message = request.responseJSON?.error
+                        || 'Não foi possível concluir a compra. Atualize a página e tente novamente.';
+
+                    errorAlert.text(message).removeClass('d-none');
+
+                    // The button was disabled by main.js when the form was submitted
+                    form.find('button[type="submit"]').prop('disabled', false).find('.spinner-border').remove();
+                });
+        });
+    </script>
 {% endblock %}
