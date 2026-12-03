@@ -165,6 +165,6 @@ MIN_TICKET_PRICE = Decimal('5')
 
 
 # Juntos Se Faz payment gateway (sandbox)
-JSF_API_URL = os.getenv('JSF_API_URL', '')
-JSF_API_KEY = os.getenv('JSF_API_KEY', '')
-JSF_WEBHOOK_SECRET = os.getenv('JSF_WEBHOOK_SECRET', '')
+JUNTOS_SE_FAZ_API_URL = os.getenv('JUNTOS_SE_FAZ_API_URL', '')
+JUNTOS_SE_FAZ_API_KEY = os.getenv('JUNTOS_SE_FAZ_API_KEY', '')
+JUNTOS_SE_FAZ_WEBHOOK_SECRET = os.getenv('JUNTOS_SE_FAZ_WEBHOOK_SECRET', '')
