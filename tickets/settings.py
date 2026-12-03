@@ -164,7 +164,7 @@ MAILERS = {
 MIN_TICKET_PRICE = Decimal('5')
 
 
-# Juntos Se Faz payment gateway (sandbox)
+# Juntos Se Faz payment gateway
 JUNTOS_SE_FAZ_API_URL = os.getenv('JUNTOS_SE_FAZ_API_URL', '')
 JUNTOS_SE_FAZ_API_KEY = os.getenv('JUNTOS_SE_FAZ_API_KEY', '')
 JUNTOS_SE_FAZ_WEBHOOK_SECRET = os.getenv('JUNTOS_SE_FAZ_WEBHOOK_SECRET', '')

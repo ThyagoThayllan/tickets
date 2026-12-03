@@ -35,7 +35,6 @@ class Payment(BaseModel):
 
     amount = DecimalField('Valor', decimal_places=2, max_digits=10)
 
-    # Not unique: the simulated sandbox does not guarantee distinct ids
     gateway_id = CharField('ID no gateway', db_index=True, max_length=100)
 
     method = IntegerField('Método', choices=METHODS, default=PIX)
