@@ -1,15 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if ticket_batch %}Editar lote{% else %}Novo lote{% endif %}{% endblock %}
+{% block title %}Editar lote{% endblock %}
 
 {% block content %}
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
             <div class="card shadow-sm">
                 <div class="card-body p-4">
-                    <h1 class="h4 mb-1">
-                        {% if ticket_batch %}Editar lote{% else %}Novo lote{% endif %}
-                    </h1>
+                    <h1 class="h4 mb-1">Editar lote</h1>
                     <p class="text-body-secondary mb-4">{{ event.name }}</p>
 
                     <form method="post" novalidate>

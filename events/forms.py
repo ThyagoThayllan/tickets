@@ -70,6 +70,10 @@ class TicketBatchForm(BaseForm):
 
         self.ticket_batch = kwargs.pop('ticket_batch', None)
 
+        # NOTE (@thyago_thayllan): The modal shares the page with the event form, so the ids need a
+        #                          prefix to not repeat "id_name" and "id_is_active".
+        kwargs.setdefault('auto_id', 'ticket_batch_%s')
+
         super().__init__(*args, **kwargs)
 
     def clean_name(self):

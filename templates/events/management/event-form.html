@@ -11,7 +11,12 @@
                         {% if event %}Editar evento{% else %}Novo evento{% endif %}
                     </h1>
 
-                    <form method="post" enctype="multipart/form-data" novalidate>
+                    <form
+                        method="post"
+                        {% if event %}action="{% url 'events:manage-update' event.uuid %}"{% endif %}
+                        enctype="multipart/form-data"
+                        novalidate
+                    >
                         {% csrf_token %}
 
                         {% if form.non_field_errors %}
@@ -108,12 +113,14 @@
                     <div class="card-body p-4">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                             <h2 class="h5 mb-0">Lotes de ingressos</h2>
-                            <a
+                            <button
                                 class="btn btn-primary btn-sm"
-                                href="{% url 'events:manage-batch-create' event.uuid %}"
+                                data-bs-target="#create-batch-modal"
+                                data-bs-toggle="modal"
+                                type="button"
                             >
                                 Novo lote
-                            </a>
+                            </button>
                         </div>
                     </div>
 
@@ -180,6 +187,70 @@
             </div>
         </div>
 
+        <div class="modal fade" id="create-batch-modal" tabindex="-1" aria-labelledby="create-batch-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form
+                    action="{% url 'events:manage-batch-create' event.uuid %}"
+                    class="modal-content"
+                    method="post"
+                    novalidate
+                >
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="create-batch-title">Novo lote</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ ticket_batch_form.name.id_for_label }}">
+                                {{ ticket_batch_form.name.label }}
+                            </label>
+                            {{ ticket_batch_form.name }}
+                            {% for error in ticket_batch_form.name.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12 col-sm-6 mb-3">
+                                <label class="form-label" for="{{ ticket_batch_form.price.id_for_label }}">
+                                    {{ ticket_batch_form.price.label }}
+                                </label>
+                                {{ ticket_batch_form.price }}
+                                {% for error in ticket_batch_form.price.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-12 col-sm-6 mb-3">
+                                <label class="form-label" for="{{ ticket_batch_form.quantity_total.id_for_label }}">
+                                    {{ ticket_batch_form.quantity_total.label }}
+                                </label>
+                                {{ ticket_batch_form.quantity_total }}
+                                {% for error in ticket_batch_form.quantity_total.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="form-check">
+                            {{ ticket_batch_form.is_active }}
+                            <label class="form-check-label" for="{{ ticket_batch_form.is_active.id_for_label }}">
+                                {{ ticket_batch_form.is_active.label }}
+                            </label>
+                            <div class="form-text">{{ ticket_batch_form.is_active.help_text }}</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div class="modal fade" id="delete-batch-modal" tabindex="-1" aria-labelledby="delete-batch-title" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <form class="modal-content" id="delete-batch-form" method="post">
@@ -218,5 +289,9 @@
             $('#delete-batch-name').text(button.data('batch-name'));
             $('#delete-batch-form').attr('action', button.data('delete-url'));
         });
+
+        {% if ticket_batch_form.errors %}
+            bootstrap.Modal.getOrCreateInstance('#create-batch-modal').show();
+        {% endif %}
     </script>
 {% endblock %}
