@@ -37,7 +37,9 @@
                                     <td class="text-nowrap">R$ {{ order.total_amount }}</td>
                                     <td>{{ order.created_at|date:'d/m/Y H:i' }}</td>
                                     <td>
-                                        <span class="badge text-bg-secondary">{{ order.get_status_display }}</span>
+                                        <span class="badge order-status-{{ order.status }}">
+                                            {{ order.get_status_display }}
+                                        </span>
                                     </td>
                                     <td class="text-end">
                                         <a

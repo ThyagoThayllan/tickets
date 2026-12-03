@@ -1,1 +1,28 @@
-/* Project custom styles (Bootstrap overrides) */
+.badge.order-status-1 {
+    background-color: var(--bs-danger);
+    color: #fff;
+}
+
+/* Expired */
+.badge.order-status-2 {
+    background-color: var(--bs-secondary);
+    color: var(--bs-white);
+}
+
+/* Failed */
+.badge.order-status-3 {
+    background-color: var(--bs-orange);
+    color: var(--bs-black);
+}
+
+/* Paid */
+.badge.order-status-4 {
+    background-color: var(--bs-success);
+    color: var(--bs-white);
+}
+
+/* Pending */
+.badge.order-status-5 {
+    background-color: #daa520;
+    color: var(--bs-black);
+}
