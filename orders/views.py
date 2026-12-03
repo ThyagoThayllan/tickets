@@ -11,10 +11,23 @@ from django.views.generic import View
 from events.models import TicketBatch
 from orders.exceptions import OrderError
 from orders.forms import PurchaseForm
+from orders.mixins import OrderPaymentUpdate
 from orders.models import Order
 from orders.services import OrderService
 from payments.exceptions import GatewayError
 from payments.services import PaymentService
+
+
+class OrderCancel(OrderPaymentUpdate):
+    action = 'cancel'
+
+    success_message = 'Pedido cancelado.'
+
+
+class OrderConfirm(OrderPaymentUpdate):
+    action = 'approve'
+
+    success_message = 'Pagamento confirmado. Seus ingressos foram gerados.'
 
 
 class OrderCreate(LoginRequiredMixin, View):

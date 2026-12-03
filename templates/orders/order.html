@@ -47,6 +47,34 @@
                         <button type="button" class="btn btn-outline-primary" id="copy-pix-code">
                             <i class="bi bi-copy me-1" aria-hidden="true"></i><span>Copiar código</span>
                         </button>
+
+                        <hr>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <form method="post" action="{% url 'orders:order-confirm' order.uuid %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">Confirmar pagamento</button>
+                            </form>
+
+                            <form method="post" action="{% url 'orders:order-cancel' order.uuid %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger">Cancelar pedido</button>
+                            </form>
+                        </div>
+                    {% endif %}
+
+                    {% if order.status == order.PAID %}
+                        <hr>
+
+                        <h2 class="h5">Seus ingressos</h2>
+                        <ul class="list-group">
+                            {% for ticket in order.tickets.all %}
+                                <li class="list-group-item">
+                                    <i class="bi bi-ticket-perforated me-2" aria-hidden="true"></i>
+                                    <code class="text-break">{{ ticket.uuid }}</code>
+                                </li>
+                            {% endfor %}
+                        </ul>
                     {% endif %}
                 </div>
             </div>
