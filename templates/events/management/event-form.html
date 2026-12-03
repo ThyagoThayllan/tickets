@@ -19,76 +19,76 @@
                     >
                         {% csrf_token %}
 
-                        {% if form.non_field_errors %}
+                        {% if event_form.non_field_errors %}
                             <div class="alert alert-danger" role="alert">
-                                {% for error in form.non_field_errors %}
+                                {% for error in event_form.non_field_errors %}
                                     <div>{{ error }}</div>
                                 {% endfor %}
                             </div>
                         {% endif %}
 
                         <div class="mb-3">
-                            <label class="form-label" for="{{ form.name.id_for_label }}">
-                                {{ form.name.label }}
+                            <label class="form-label" for="{{ event_form.name.id_for_label }}">
+                                {{ event_form.name.label }}
                             </label>
-                            {{ form.name }}
-                            {% for error in form.name.errors %}
+                            {{ event_form.name }}
+                            {% for error in event_form.name.errors %}
                                 <div class="invalid-feedback d-block">{{ error }}</div>
                             {% endfor %}
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="{{ form.description.id_for_label }}">
-                                {{ form.description.label }}
+                            <label class="form-label" for="{{ event_form.description.id_for_label }}">
+                                {{ event_form.description.label }}
                             </label>
-                            {{ form.description }}
-                            {% for error in form.description.errors %}
+                            {{ event_form.description }}
+                            {% for error in event_form.description.errors %}
                                 <div class="invalid-feedback d-block">{{ error }}</div>
                             {% endfor %}
                         </div>
 
                         <div class="row">
                             <div class="col-12 col-md-6 mb-3">
-                                <label class="form-label" for="{{ form.venue.id_for_label }}">
-                                    {{ form.venue.label }}
+                                <label class="form-label" for="{{ event_form.venue.id_for_label }}">
+                                    {{ event_form.venue.label }}
                                 </label>
-                                {{ form.venue }}
-                                {% for error in form.venue.errors %}
+                                {{ event_form.venue }}
+                                {% for error in event_form.venue.errors %}
                                     <div class="invalid-feedback d-block">{{ error }}</div>
                                 {% endfor %}
                             </div>
 
                             <div class="col-12 col-md-6 mb-3">
-                                <label class="form-label" for="{{ form.starts_at.id_for_label }}">
-                                    {{ form.starts_at.label }}
+                                <label class="form-label" for="{{ event_form.starts_at.id_for_label }}">
+                                    {{ event_form.starts_at.label }}
                                 </label>
-                                {{ form.starts_at }}
-                                {% for error in form.starts_at.errors %}
+                                {{ event_form.starts_at }}
+                                {% for error in event_form.starts_at.errors %}
                                     <div class="invalid-feedback d-block">{{ error }}</div>
                                 {% endfor %}
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="{{ form.image.id_for_label }}">
-                                {{ form.image.label }}
+                            <label class="form-label" for="{{ event_form.image.id_for_label }}">
+                                {{ event_form.image.label }}
                             </label>
-                            {{ form.image }}
-                            {% for error in form.image.errors %}
+                            {{ event_form.image }}
+                            {% for error in event_form.image.errors %}
                                 <div class="invalid-feedback d-block">{{ error }}</div>
                             {% endfor %}
-                            <div class="form-text">{{ form.image.help_text }}</div>
+                            <div class="form-text">{{ event_form.image.help_text }}</div>
                         </div>
 
                         <div class="form-check mb-4">
-                            {{ form.is_active }}
-                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
-                                {{ form.is_active.label }}
+                            {{ event_form.is_active }}
+                            <label class="form-check-label" for="{{ event_form.is_active.id_for_label }}">
+                                {{ event_form.is_active.label }}
                             </label>
-                            {% for error in form.is_active.errors %}
+                            {% for error in event_form.is_active.errors %}
                                 <div class="invalid-feedback d-block">{{ error }}</div>
                             {% endfor %}
-                            <div class="form-text">{{ form.is_active.help_text }}</div>
+                            <div class="form-text">{{ event_form.is_active.help_text }}</div>
                         </div>
 
                         <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">

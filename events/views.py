@@ -62,13 +62,13 @@ class EventCreate(StaffRequiredMixin, TemplateView):
     template_name = 'events/management/event-form.html'
 
     def get(self, request: HttpRequest) -> HttpResponse:
-        return render(request, self.template_name, {'form': EventForm()})
+        return render(request, self.template_name, {'event_form': EventForm()})
 
     def post(self, request: HttpRequest) -> HttpResponse | HttpResponseRedirect:
         form = EventForm(request.POST, request.FILES)
 
         if not form.is_valid():
-            return render(request, self.template_name, {'form': form})
+            return render(request, self.template_name, {'event_form': form})
 
         save_event_from_form(form.cleaned_data)
 
@@ -122,7 +122,7 @@ class EventUpdate(StaffRequiredMixin, TemplateView):
 
         context = {
             'event': event,
-            'form': EventForm(initial=self.get_initial_data(event)),
+            'event_form': EventForm(initial=self.get_initial_data(event)),
             'ticket_batch_form': TicketBatchForm(),
         }
 
@@ -131,14 +131,18 @@ class EventUpdate(StaffRequiredMixin, TemplateView):
     def post(self, request: HttpRequest, event_uuid) -> HttpResponse | HttpResponseRedirect:
         event = get_object_or_404(Event, uuid=event_uuid)
 
-        form = EventForm(request.POST, request.FILES, initial=self.get_initial_data(event))
+        event_form = EventForm(request.POST, request.FILES, initial=self.get_initial_data(event))
 
-        if not form.is_valid():
-            context = {'event': event, 'form': form, 'ticket_batch_form': TicketBatchForm()}
+        if not event_form.is_valid():
+            context = {
+                'event': event,
+                'event_form': event_form,
+                'ticket_batch_form': TicketBatchForm(),
+            }
 
             return render(request, self.template_name, context)
 
-        save_event_from_form(form.cleaned_data, event=event)
+        save_event_from_form(event_form.cleaned_data, event=event)
 
         messages.success(request, 'Evento atualizado com sucesso.')
 
@@ -163,18 +167,18 @@ class TicketBatchCreate(StaffRequiredMixin, TemplateView):
     def post(self, request: HttpRequest, event_uuid) -> HttpResponse | HttpResponseRedirect:
         event = get_object_or_404(Event, uuid=event_uuid)
 
-        form = TicketBatchForm(request.POST, event=event)
+        ticket_batch_form = TicketBatchForm(request.POST, event=event)
 
-        if not form.is_valid():
+        if not ticket_batch_form.is_valid():
             context = {
                 'event': event,
-                'form': EventForm(initial=EventUpdate.get_initial_data(event)),
-                'ticket_batch_form': form,
+                'event_form': EventForm(initial=EventUpdate.get_initial_data(event)),
+                'ticket_batch_form': ticket_batch_form,
             }
 
             return render(request, self.template_name, context)
 
-        save_ticket_batch_from_form(form.cleaned_data, event)
+        save_ticket_batch_from_form(ticket_batch_form.cleaned_data, event)
 
         messages.success(request, 'Lote criado com sucesso.')
 
