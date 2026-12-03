@@ -9,6 +9,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('events.urls')),
     path('conta/', include('accounts.urls')),
+    path('', include('orders.urls')),
 ]
 
 # Serves the uploaded files while developing (does nothing when DEBUG is off)

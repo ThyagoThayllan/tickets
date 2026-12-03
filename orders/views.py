@@ -1,3 +1,62 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpRequest
+from django.http import HttpResponse
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from django.shortcuts import render
+from django.urls import reverse
+from django.views.generic import TemplateView
+from django.views.generic import View
 
-# Create your views here.
+from events.models import TicketBatch
+from orders.exceptions import OrderError
+from orders.forms import PurchaseForm
+from orders.models import Order
+from orders.services import OrderService
+from payments.exceptions import GatewayError
+from payments.services import PaymentService
+
+
+class OrderCreate(LoginRequiredMixin, View):
+    """Called by AJAX: creates the order, generates its PIX and answers in JSON."""
+
+    def post(self, request: HttpRequest) -> JsonResponse:
+        form = PurchaseForm(request.POST)
+
+        if not form.is_valid():
+            error_message = ' '.join(error for errors in form.errors.values() for error in errors)
+
+            return JsonResponse({'error': error_message}, status=400)
+
+        ticket_batch = get_object_or_404(TicketBatch, uuid=form.cleaned_data['ticket_batch_uuid'])
+
+        try:
+            order = OrderService.create_order(
+                request.user,
+                ticket_batch,
+                form.cleaned_data['quantity'],
+            )
+        except OrderError as error:
+            return JsonResponse({'error': str(error)}, status=400)
+
+        try:
+            PaymentService.create_pix_payment(order)
+        except GatewayError as error:
+            return JsonResponse({'error': str(error)}, status=502)
+
+        redirect_url = reverse('orders:order', args=[order.uuid])
+
+        return JsonResponse({'redirect_url': redirect_url}, status=201)
+
+
+class OrderDetail(LoginRequiredMixin, TemplateView):
+    template_name = 'orders/order.html'
+
+    def get(self, request: HttpRequest, order_uuid) -> HttpResponse:
+        order = get_object_or_404(
+            Order.objects.select_related('payment', 'ticket_batch__event'),
+            user=request.user,
+            uuid=order_uuid,
+        )
+
+        return render(request, self.template_name, {'order': order})
