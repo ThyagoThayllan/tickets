@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.name }}{% endblock %}
+
+{% block content %}
+    <a class="d-inline-block mb-3" href="{% url 'events:events' %}">Voltar para os eventos</a>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            {% if event.image %}
+                <img alt="{{ event.name }}" class="img-fluid rounded mb-4" src="{{ event.image.url }}">
+            {% endif %}
+
+            <h1 class="h3">{{ event.name }}</h1>
+            <p class="text-body-secondary mb-1">{{ event.starts_at|date:'d/m/Y H:i' }}</p>
+            <p class="text-body-secondary">{{ event.venue }}</p>
+
+            {{ event.description|linebreaks }}
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h2 class="h5 mb-0">Ingressos</h2>
+                </div>
+
+                <ul class="list-group list-group-flush">
+                    {% for ticket_batch in ticket_batches %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-3 py-3">
+                            <div>
+                                <div class="fw-semibold">{{ ticket_batch.name }}</div>
+                                <div>R$ {{ ticket_batch.price }}</div>
+                                {% if ticket_batch.quantity_available %}
+                                    <div class="small text-body-secondary">
+                                        {{ ticket_batch.quantity_available }} disponíveis
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            {% if ticket_batch.quantity_available %}
+                                <button type="button" class="btn btn-primary btn-sm" disabled>
+                                    Comprar
+                                </button>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Esgotado</span>
+                            {% endif %}
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-body-secondary py-3">
+                            Nenhum ingresso à venda no momento.
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                {% if ticket_batches %}
+                    <div class="card-footer small text-body-secondary">
+                        A compra será liberada em breve.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

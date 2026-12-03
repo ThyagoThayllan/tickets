@@ -139,8 +139,8 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Authentication redirects
 LOGIN_URL = 'accounts:login'
-LOGIN_REDIRECT_URL = 'home'
-LOGOUT_REDIRECT_URL = 'home'
+LOGIN_REDIRECT_URL = 'events:events'
+LOGOUT_REDIRECT_URL = 'events:events'
 
 
 # Messages

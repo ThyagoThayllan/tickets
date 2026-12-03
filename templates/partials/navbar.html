@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-md bg-body border-bottom">
     <div class="container">
-        <a class="navbar-brand fw-semibold" href="{% url 'home' %}">Ingressos</a>
+        <a class="navbar-brand fw-semibold" href="{% url 'events:events' %}">Ingressos</a>
 
         <button
             aria-controls="main-navigation"
@@ -17,7 +17,7 @@
         <div class="collapse navbar-collapse" id="main-navigation">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'home' %}">Eventos</a>
+                    <a class="nav-link" href="{% url 'events:events' %}">Eventos</a>
                 </li>
                 {% if user.is_staff %}
                     <li class="nav-item">

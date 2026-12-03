@@ -1,7 +1,10 @@
 from typing import Any
 
 from django.contrib import messages
+from django.db.models import F
+from django.db.models import Min
 from django.db.models import ProtectedError
+from django.db.models import Q
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.http import HttpResponseRedirect
@@ -101,6 +104,44 @@ class EventDelete(StaffRequiredMixin, TemplateView):
         messages.success(request, 'Evento excluído com sucesso.')
 
         return redirect('events:manage-events')
+
+
+class EventDetail(TemplateView):
+    template_name = 'events/event.html'
+
+    def get(self, request: HttpRequest, event_uuid) -> HttpResponse:
+        event = get_object_or_404(
+            Event,
+            is_active=True,
+            starts_at__gte=timezone.now(),
+            uuid=event_uuid,
+        )
+
+        context = {
+            'event': event,
+            'ticket_batches': event.ticket_batches.filter(is_active=True),
+        }
+
+        return render(request, self.template_name, context)
+
+
+class Events(TemplateView):
+    template_name = 'events/events.html'
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+        # NOTE (@thyago_thayllan): Sold out batches are not considered in the "a partir de" price.
+        available_batches = Q(
+            ticket_batches__is_active=True,
+            ticket_batches__quantity_sold__lt=F('ticket_batches__quantity_total'),
+        )
+
+        events = (
+            Event.objects.filter(is_active=True, starts_at__gte=timezone.now())
+            .annotate(lowest_price=Min('ticket_batches__price', filter=available_batches))
+            .order_by('starts_at')
+        )
+
+        return render(request, self.template_name, {'events': events})
 
 
 class EventUpdate(StaffRequiredMixin, TemplateView):

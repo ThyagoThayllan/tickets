@@ -1,7 +1,9 @@
 from django.urls import path
 
 from events.views import EventCreate
+from events.views import Events
 from events.views import EventDelete
+from events.views import EventDetail
 from events.views import EventUpdate
 from events.views import ManageEvents
 from events.views import TicketBatchCreate
@@ -11,6 +13,8 @@ from events.views import TicketBatchUpdate
 app_name = 'events'
 
 urlpatterns = [
+    path('', Events.as_view(), name='events'),
+    path('eventos/<uuid:event_uuid>/', EventDetail.as_view(), name='event'),
     path('gerenciar/eventos/', ManageEvents.as_view(), name='manage-events'),
     path('gerenciar/eventos/novo/', EventCreate.as_view(), name='event-create'),
     path(

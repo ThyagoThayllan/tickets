@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Eventos{% endblock %}
+
+{% block content %}
+    <h1 class="h3 mb-4">Próximos eventos</h1>
+
+    {% if events %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+            {% for event in events %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        {% if event.image %}
+                            <img
+                                alt="{{ event.name }}"
+                                class="card-img-top object-fit-cover"
+                                height="180"
+                                src="{{ event.image.url }}"
+                            >
+                        {% else %}
+                            <div
+                                class="card-img-top bg-body-secondary d-flex align-items-center justify-content-center text-body-secondary"
+                                style="height: 180px;"
+                            >
+                                Sem imagem
+                            </div>
+                        {% endif %}
+
+                        <div class="card-body d-flex flex-column">
+                            <h2 class="h5 card-title">{{ event.name }}</h2>
+                            <p class="text-body-secondary mb-1">{{ event.starts_at|date:'d/m/Y H:i' }}</p>
+                            <p class="text-body-secondary mb-3">{{ event.venue }}</p>
+
+                            <p class="fw-semibold mt-auto mb-3">
+                                {% if event.lowest_price %}
+                                    A partir de R$ {{ event.lowest_price|floatformat:2 }}
+                                {% else %}
+                                    Ingressos indisponíveis
+                                {% endif %}
+                            </p>
+
+                            <a
+                                class="btn btn-primary stretched-link"
+                                href="{% url 'events:event' event.uuid %}"
+                            >
+                                Ver detalhes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-center text-body-secondary py-5">Nenhum evento disponível no momento.</p>
+    {% endif %}
+{% endblock %}
