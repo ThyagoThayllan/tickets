@@ -5,6 +5,14 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        {# Downloads the icon font early. The URL must be the same one used by bootstrap-icons.min.css #}
+        <link
+            as="font"
+            crossorigin
+            href="{% static 'plugins/bootstrap-icons-1.13.1/fonts/bootstrap-icons.woff2' %}?e34853135f9e39acf64315236852cd5a"
+            rel="preload"
+            type="font/woff2"
+        >
         <link rel="stylesheet" href="{% static 'plugins/bootstrap-5.3.9/css/bootstrap.min.css' %}">
         <link rel="stylesheet" href="{% static 'plugins/bootstrap-icons-1.13.1/bootstrap-icons.min.css' %}">
         <link rel="stylesheet" href="{% static 'css/style.css' %}">

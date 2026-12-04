@@ -34,8 +34,9 @@
     --bs-link-hover-color-rgb: 224, 11, 65;
     --bs-border-radius: 0.5rem;
     --bs-border-radius-lg: 0.875rem;
-    --bs-body-font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto,
-        "Helvetica Neue", sans-serif;
+    /* Only fonts that come with the operating system, so there is nothing to load */
+    --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+        sans-serif;
 }
 
 body {
