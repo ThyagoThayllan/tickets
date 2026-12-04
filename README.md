@@ -201,6 +201,7 @@ Para testar no Postman, faça login no navegador, copie o cookie `sessionid` e e
 | Desenvolvimento | Geração de código, em partes, e correção de erros |
 | Integração | Leitura da documentação do gateway e implementação do cliente e das regras de pagamento |
 | Verificação | Scripts temporários de teste |
+| Identidade visual | Redesenho das telas com Bootstrap e CSS, guiado por uma [Skill](.claude/skills/design-airbnb/SKILL.md) de design inspirada no Airbnb |
 
 ### Revisão, validação e testes
 
