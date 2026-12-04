@@ -82,3 +82,33 @@ class Orders(LoginRequiredMixin, TemplateView):
         orders = Order.objects.select_related('ticket_batch__event').filter(user=request.user)
 
         return render(request, self.template_name, {'orders': orders})
+
+
+class OrderStatus(LoginRequiredMixin, View):
+    """Answers in JSON the situation of an order and of its payment."""
+
+    raise_exception = True
+
+    def get(self, request: HttpRequest, order_uuid) -> JsonResponse:
+        order = get_object_or_404(
+            Order.objects.select_related('payment'),
+            user=request.user,
+            uuid=order_uuid,
+        )
+
+        # An order has no payment when it couldn't be generated in the gateway
+        payment = getattr(order, 'payment', None)
+
+        payment_data = None
+
+        if payment:
+            payment_data = {'status': payment.get_status_display(), 'pix_code': payment.pix_code}
+
+        return JsonResponse(
+            {
+                'order': order.uuid,
+                'status': order.get_status_display(),
+                'total_amount': order.total_amount,
+                'payment': payment_data,
+            }
+        )
