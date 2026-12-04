@@ -55,6 +55,91 @@ static/     CSS, JavaScript e bibliotecas
 
 As views tratam a requisição, os forms validam a entrada e os services concentram as regras de negócio. O `gateway.py` só conversa com a API externa e não conhece pedidos nem o banco de dados.
 
+## Entidades
+
+```mermaid
+erDiagram
+    User ||--o{ Order : "faz"
+    Event ||--o{ TicketBatch : "possui"
+    TicketBatch ||--o{ Order : "é vendido em"
+    Order ||--o{ Ticket : "gera"
+    Order ||--o| Payment : "é pago por"
+```
+
+O usuário é o `User` padrão do Django. As demais entidades herdam de `BaseModel` ([tickets/models.py](tickets/models.py)), que acrescenta:
+
+| Campo | Descrição |
+|---|---|
+| `uuid` | Identificador público, único e não editável |
+| `created_at` | Data de criação |
+| `updated_at` | Data da última alteração |
+
+### Event (evento)
+
+Evento cadastrado pelo administrador ([events/models.py](events/models.py)).
+
+| Campo | Descrição |
+|---|---|
+| `name` | Nome do evento |
+| `description` | Descrição (opcional) |
+| `image` | Imagem de divulgação (opcional) |
+| `venue` | Local |
+| `starts_at` | Data e hora de início |
+| `is_active` | Define se o evento aparece para os compradores |
+
+### TicketBatch (lote de ingressos)
+
+Lote com preço e estoque próprios ([events/models.py](events/models.py)). Um evento pode ter vários lotes, com nomes diferentes entre si.
+
+| Campo | Descrição |
+|---|---|
+| `event` | Evento ao qual o lote pertence |
+| `name` | Nome do lote, único dentro do evento |
+| `price` | Preço do ingresso, no mínimo R$ 5,00 |
+| `quantity_total` | Quantidade colocada à venda |
+| `quantity_sold` | Quantidade vendida ou reservada por pedidos pendentes |
+| `is_active` | Define se o lote está à venda |
+
+A quantidade disponível não é gravada no banco: a propriedade `quantity_available` calcula `quantity_total - quantity_sold`.
+
+### Order (pedido)
+
+Compra de ingressos de um único lote ([orders/models.py](orders/models.py)).
+
+| Campo | Descrição |
+|---|---|
+| `user` | Comprador |
+| `ticket_batch` | Lote comprado |
+| `quantity` | De 1 a 10 ingressos |
+| `unit_price` | Preço do ingresso no momento da compra |
+| `total_amount` | `unit_price` multiplicado por `quantity` |
+| `status` | Pendente (inicial), Pago, Cancelado, Expirado ou Falhou |
+
+Um pedido nasce pendente e só muda de status uma vez: para pago ou para um dos encerramentos sem pagamento.
+
+### Ticket (ingresso)
+
+Uma entrada individual, emitida quando o pedido é pago ([orders/models.py](orders/models.py)). Um pedido de 3 ingressos gera 3 registros.
+
+| Campo | Descrição |
+|---|---|
+| `order` | Pedido que gerou o ingresso |
+| `uuid` | Herdado do `BaseModel`, é o código do ingresso |
+
+### Payment (pagamento)
+
+Cobrança PIX de um pedido no gateway ([payments/models.py](payments/models.py)). Cada pedido tem no máximo um pagamento, e nenhum quando a geração do PIX falha.
+
+| Campo | Descrição |
+|---|---|
+| `order` | Pedido cobrado |
+| `amount` | Valor da cobrança |
+| `method` | Método de pagamento (apenas PIX) |
+| `status` | Pendente (inicial), Aprovado, Recusado, Cancelado, Expirado ou Falhou |
+| `gateway_id` | Identificador do pagamento no gateway |
+| `pix_code` | Código PIX copia e cola |
+| `raw_response` | Última resposta do gateway que criou ou finalizou o pagamento, em JSON |
+
 ## Execução local
 
 Pré-requisitos: Git, Docker e Docker Compose. As portas 8000 e 5432 precisam estar livres.
