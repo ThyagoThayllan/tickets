@@ -114,13 +114,13 @@ class EventDetail(TemplateView):
         event = get_object_or_404(
             Event,
             is_active=True,
-            starts_at__gte=timezone.now(),
             uuid=event_uuid,
         )
 
         context = {
             'event': event,
             'max_tickets_per_order': MAX_TICKETS_PER_ORDER,
+            'now': timezone.now(),
             'ticket_batches': event.ticket_batches.filter(is_active=True),
         }
 
