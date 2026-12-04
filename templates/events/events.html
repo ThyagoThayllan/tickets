@@ -3,54 +3,52 @@
 {% block title %}Eventos{% endblock %}
 
 {% block content %}
-    <h1 class="h3 mb-4">Próximos eventos</h1>
+    <div class="mb-4">
+        <h1 class="page-title">Próximos eventos</h1>
+        <p class="page-subtitle">Escolha o evento e garanta o seu ingresso com PIX.</p>
+    </div>
 
     {% if events %}
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
             {% for event in events %}
                 <div class="col">
-                    <div class="card h-100 shadow-sm">
-                        {% if event.image %}
-                            <img
-                                alt="{{ event.name }}"
-                                class="card-img-top object-fit-cover"
-                                height="180"
-                                src="{{ event.image.url }}"
-                            >
-                        {% else %}
-                            <div
-                                class="card-img-top bg-body-secondary d-flex align-items-center justify-content-center text-body-secondary"
-                                style="height: 180px;"
-                            >
-                                Sem imagem
-                            </div>
-                        {% endif %}
+                    <article class="event-card h-100">
+                        <div class="event-card-photo">
+                            {% if event.image %}
+                                <img alt="{{ event.name }}" src="{{ event.image.url }}">
+                            {% else %}
+                                <div class="photo-placeholder">
+                                    <i class="bi bi-image" aria-hidden="true"></i>
+                                </div>
+                            {% endif %}
+                        </div>
 
-                        <div class="card-body d-flex flex-column">
-                            <h2 class="h5 card-title">{{ event.name }}</h2>
-                            <p class="text-body-secondary mb-1">{{ event.starts_at|date:'d/m/Y H:i' }}</p>
-                            <p class="text-body-secondary mb-3">{{ event.venue }}</p>
-
-                            <p class="fw-semibold mt-auto mb-3">
-                                {% if event.lowest_price %}
-                                    A partir de R$ {{ event.lowest_price|floatformat:2 }}
-                                {% else %}
-                                    Ingressos indisponíveis
-                                {% endif %}
-                            </p>
-
+                        <h2 class="event-card-title">
                             <a
-                                class="btn btn-primary stretched-link"
+                                class="stretched-link text-decoration-none"
                                 href="{% url 'events:event' event.uuid %}"
                             >
-                                Ver detalhes
+                                {{ event.name }}
                             </a>
-                        </div>
-                    </div>
+                        </h2>
+                        <p class="small text-body-secondary mb-0">{{ event.venue }}</p>
+                        <p class="small text-body-secondary mb-1">{{ event.starts_at|date:'d/m/Y H:i' }}</p>
+
+                        <p class="mb-0">
+                            {% if event.lowest_price %}
+                                A partir de <span class="fw-bold">R$ {{ event.lowest_price|floatformat:2 }}</span>
+                            {% else %}
+                                <span class="text-body-secondary">Ingressos indisponíveis</span>
+                            {% endif %}
+                        </p>
+                    </article>
                 </div>
             {% endfor %}
         </div>
     {% else %}
-        <p class="text-center text-body-secondary py-5">Nenhum evento disponível no momento.</p>
+        <div class="empty-state">
+            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+            <p class="text-body-secondary mb-0">Nenhum evento disponível no momento.</p>
+        </div>
     {% endif %}
 {% endblock %}

@@ -1,28 +1,588 @@
-.badge.order-status-1 {
-    background-color: var(--bs-danger);
+/* ==========================================================================
+   Theme
+   Loaded after Bootstrap: overrides its variables and adds the project pieces
+   ========================================================================== */
+
+:root {
+    --app-primary: #ff385c;
+    --app-primary-active: #e00b41;
+    --app-primary-disabled: #ffd1da;
+    --app-ink: #222222;
+    --app-muted: #6a6a6a;
+    --app-surface-soft: #f7f7f7;
+    --app-surface-strong: #f2f2f2;
+    --app-hairline: #dddddd;
+    --app-hairline-soft: #ebebeb;
+    --app-border-strong: #c1c1c1;
+    --app-error: #c13515;
+    --app-error-active: #b32505;
+    --app-shadow: rgba(0, 0, 0, 0.02) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 2px 6px 0,
+        rgba(0, 0, 0, 0.1) 0 4px 8px 0;
+
+    --bs-primary: var(--app-primary);
+    --bs-primary-rgb: 255, 56, 92;
+    --bs-danger: var(--app-error);
+    --bs-danger-rgb: 193, 53, 21;
+    --bs-body-color: var(--app-ink);
+    --bs-body-color-rgb: 34, 34, 34;
+    --bs-secondary-color: var(--app-muted);
+    --bs-emphasis-color: var(--app-ink);
+    --bs-border-color: var(--app-hairline);
+    --bs-link-color: var(--app-ink);
+    --bs-link-color-rgb: 34, 34, 34;
+    --bs-link-hover-color: var(--app-primary-active);
+    --bs-link-hover-color-rgb: 224, 11, 65;
+    --bs-border-radius: 0.5rem;
+    --bs-border-radius-lg: 0.875rem;
+    --bs-body-font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto,
+        "Helvetica Neue", sans-serif;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: -0.01em;
+}
+
+/* Layout
+   ========================================================================== */
+
+.app-container {
+    max-width: 1280px;
+}
+
+.app-main {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+.app-footer {
+    border-top: 1px solid var(--app-hairline);
+    background-color: var(--app-surface-soft);
+    color: var(--app-muted);
+    font-size: 0.875rem;
+}
+
+.page-title {
+    margin-bottom: 0.25rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.page-subtitle {
+    margin-bottom: 0;
+    color: var(--app-muted);
+}
+
+.section-title {
+    font-size: 1.3125rem;
+    font-weight: 700;
+}
+
+/* Navigation
+   ========================================================================== */
+
+.app-navbar {
+    min-height: 5rem;
+    border-bottom: 1px solid var(--app-hairline-soft);
+}
+
+.app-navbar .navbar-brand {
+    color: var(--app-primary);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.app-navbar .nav-link {
+    display: inline-block;
+    border-bottom: 2px solid transparent;
+    color: var(--app-muted);
+    font-weight: 600;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus-visible {
+    color: var(--app-ink);
+}
+
+.app-navbar .nav-link.active {
+    border-bottom-color: var(--app-ink);
+    color: var(--app-ink);
+}
+
+@media (min-width: 768px) {
+    .app-navbar .navbar-nav {
+        column-gap: 1rem;
+    }
+}
+
+.avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: var(--app-ink);
     color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Buttons
+   ========================================================================== */
+
+.btn {
+    --bs-btn-padding-x: 1.25rem;
+    --bs-btn-padding-y: 0.6875rem;
+    --bs-btn-font-weight: 500;
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 0.875rem;
+    --bs-btn-padding-y: 0.4375rem;
+    --bs-btn-border-radius: 0.5rem;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--app-primary);
+    --bs-btn-border-color: var(--app-primary);
+    --bs-btn-hover-bg: var(--app-primary-active);
+    --bs-btn-hover-border-color: var(--app-primary-active);
+    --bs-btn-active-bg: var(--app-primary-active);
+    --bs-btn-active-border-color: var(--app-primary-active);
+    --bs-btn-disabled-bg: var(--app-primary-disabled);
+    --bs-btn-disabled-border-color: var(--app-primary-disabled);
+    --bs-btn-focus-shadow-rgb: 34, 34, 34;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--app-ink);
+    --bs-btn-border-color: var(--app-ink);
+    --bs-btn-hover-color: var(--app-ink);
+    --bs-btn-hover-bg: var(--app-surface-soft);
+    --bs-btn-hover-border-color: var(--app-ink);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--app-ink);
+    --bs-btn-active-border-color: var(--app-ink);
+    --bs-btn-focus-shadow-rgb: 34, 34, 34;
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--app-error);
+    --bs-btn-border-color: var(--app-error);
+    --bs-btn-hover-bg: var(--app-error-active);
+    --bs-btn-hover-border-color: var(--app-error-active);
+    --bs-btn-active-bg: var(--app-error-active);
+    --bs-btn-active-border-color: var(--app-error-active);
+    --bs-btn-disabled-bg: var(--app-error);
+    --bs-btn-disabled-border-color: var(--app-error);
+}
+
+.btn-link-danger {
+    --bs-btn-color: var(--app-error);
+    --bs-btn-hover-color: var(--app-error-active);
+    --bs-btn-active-color: var(--app-error-active);
+    --bs-btn-disabled-color: var(--app-muted);
+    --bs-btn-border-width: 0;
+    --bs-btn-focus-shadow-rgb: 193, 53, 21;
+    text-decoration: underline;
+}
+
+.btn-link-danger:focus-visible {
+    box-shadow: var(--bs-btn-focus-box-shadow);
+}
+
+.btn-icon {
+    --bs-btn-bg: var(--app-surface-strong);
+    --bs-btn-color: var(--app-ink);
+    --bs-btn-hover-bg: var(--app-hairline-soft);
+    --bs-btn-hover-color: var(--app-ink);
+    --bs-btn-active-bg: var(--app-hairline);
+    --bs-btn-active-color: var(--app-ink);
+    --bs-btn-border-width: 0;
+    --bs-btn-border-radius: 50%;
+    --bs-btn-focus-shadow-rgb: 34, 34, 34;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+}
+
+.btn-icon:focus-visible {
+    box-shadow: var(--bs-btn-focus-box-shadow);
+}
+
+.btn-icon-danger {
+    --bs-btn-hover-color: var(--app-error);
+    --bs-btn-active-color: var(--app-error);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Forms
+   ========================================================================== */
+
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.form-control {
+    min-height: 3rem;
+    padding: 0.75rem 0.875rem;
+    border-color: var(--app-border-strong);
+}
+
+.form-control:focus {
+    border-color: var(--app-ink);
+    box-shadow: 0 0 0 1px var(--app-ink);
+}
+
+.form-control.is-invalid:focus {
+    border-color: var(--app-error);
+    box-shadow: 0 0 0 1px var(--app-error);
+}
+
+.form-control[type="file"] {
+    padding-top: 0.6875rem;
+}
+
+.form-check-input:checked {
+    border-color: var(--app-ink);
+    background-color: var(--app-ink);
+}
+
+.form-check-input:focus {
+    border-color: var(--app-ink);
+    box-shadow: 0 0 0 0.2rem rgba(34, 34, 34, 0.2);
+}
+
+.form-text ul {
+    margin-bottom: 0;
+    padding-left: 1.25rem;
+}
+
+/* Surfaces
+   ========================================================================== */
+
+.card {
+    --bs-card-border-color: var(--app-hairline);
+    --bs-card-border-radius: 0.875rem;
+    --bs-card-inner-border-radius: 0.8125rem;
+}
+
+.card-floating {
+    box-shadow: var(--app-shadow);
+}
+
+.modal {
+    --bs-modal-border-radius: 0.875rem;
+    --bs-modal-inner-border-radius: 0.875rem;
+    --bs-modal-border-width: 0;
+    --bs-modal-header-padding: 1.25rem 1.5rem;
+    --bs-modal-padding: 1.5rem;
+}
+
+.empty-state {
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 4rem 1rem;
+    text-align: center;
+}
+
+.empty-state > .bi {
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--app-primary);
+    font-size: 3rem;
+}
+
+/* Event cards
+   ========================================================================== */
+
+.event-card {
+    position: relative;
+}
+
+.event-card-photo {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 0.75rem;
+    border-radius: 0.875rem;
+    background-color: var(--app-surface-soft);
+    transition: box-shadow 0.2s ease;
+}
+
+.event-card:hover .event-card-photo {
+    box-shadow: var(--app-shadow);
+}
+
+.event-card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.event-card:hover .event-card-photo img {
+    transform: scale(1.03);
+}
+
+.photo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--app-border-strong);
+    font-size: 2.5rem;
+}
+
+.event-card-title {
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* The stretched link covers the whole card, so the focus ring goes around it */
+.event-card .stretched-link:focus-visible {
+    outline: 0;
+}
+
+.event-card .stretched-link:focus-visible::after {
+    border-radius: 0.875rem;
+    outline: 2px solid var(--app-ink);
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .event-card-photo,
+    .event-card-photo img {
+        transition: none;
+    }
+
+    .event-card:hover .event-card-photo img {
+        transform: none;
+    }
+}
+
+/* Event page
+   ========================================================================== */
+
+.event-banner {
+    width: 100%;
+    max-height: 28rem;
+    margin-bottom: 2rem;
+    border-radius: 0.875rem;
+    object-fit: cover;
+}
+
+.event-facts {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--app-hairline);
+}
+
+.event-fact {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.event-fact + .event-fact {
+    margin-top: 1rem;
+}
+
+.event-fact > .bi {
+    font-size: 1.5rem;
+}
+
+@media (min-width: 992px) {
+    .sticky-panel {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+.ticket-option {
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--app-hairline-soft);
+}
+
+.quantity-input.form-control {
+    width: 5rem;
+    min-height: 0;
+    padding: 0.4375rem 0.625rem;
+}
+
+/* Order page
+   ========================================================================== */
+
+.detail-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--app-hairline-soft);
+}
+
+.detail-list dt {
+    color: var(--app-muted);
+    font-weight: 400;
+}
+
+.detail-list dd {
+    margin-bottom: 0;
+    text-align: right;
+}
+
+.detail-list > .detail-total {
+    border-bottom: 0;
+    font-size: 1.25rem;
+}
+
+.detail-list > .detail-total dt,
+.detail-list > .detail-total dd {
+    color: var(--app-ink);
+    font-weight: 700;
+}
+
+.pix-box {
+    padding: 1.25rem;
+    border-radius: 0.875rem;
+    background-color: var(--app-surface-soft);
+}
+
+.pix-box textarea {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.8125rem;
+    resize: none;
+}
+
+.ticket-code {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--app-border-strong);
+    border-radius: 0.875rem;
+}
+
+.ticket-code > .bi {
+    color: var(--app-primary);
+    font-size: 1.5rem;
+}
+
+.ticket-code code {
+    color: var(--app-ink);
+}
+
+/* Tables
+   ========================================================================== */
+
+.table-card {
+    overflow: hidden;
+    border: 1px solid var(--app-hairline);
+    border-radius: 0.875rem;
+}
+
+/* Table inside a card: only the line that separates it from the card header */
+.card .table-card {
+    border-width: 1px 0 0;
+    border-radius: 0 0 0.8125rem 0.8125rem;
+}
+
+.table-card .table {
+    --bs-table-hover-bg: var(--app-surface-soft);
+}
+
+.table-card .table > :not(caption) > * > * {
+    padding: 1rem;
+    border-bottom-color: var(--app-hairline-soft);
+}
+
+.table-card .table thead th {
+    background-color: var(--app-surface-soft);
+    color: var(--app-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.table-card .table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.table-thumb {
+    width: 4.5rem;
+    height: 3.5rem;
+    border-radius: 0.5rem;
+    object-fit: cover;
+}
+
+.table-thumb.photo-placeholder {
+    background-color: var(--app-surface-soft);
+    font-size: 1.25rem;
+}
+
+/* Status badges
+   ========================================================================== */
+
+.badge {
+    --bs-badge-padding-x: 0.75rem;
+    --bs-badge-padding-y: 0.4375rem;
+    --bs-badge-font-weight: 600;
+    --bs-badge-border-radius: 50rem;
+}
+
+/* Canceled */
+.badge.order-status-1 {
+    background-color: #fdebe7;
+    color: #a32a0e;
 }
 
 /* Expired */
-.badge.order-status-2 {
-    background-color: var(--bs-secondary);
-    color: var(--bs-white);
+.badge.order-status-2,
+.badge-neutral {
+    background-color: var(--app-surface-strong);
+    color: #555555;
 }
 
 /* Failed */
 .badge.order-status-3 {
-    background-color: var(--bs-orange);
-    color: var(--bs-black);
+    background-color: #ffeedd;
+    color: #99480a;
 }
 
 /* Paid */
-.badge.order-status-4 {
-    background-color: var(--bs-success);
-    color: var(--bs-white);
+.badge.order-status-4,
+.badge-positive {
+    background-color: #e3f4e8;
+    color: #0f6b30;
 }
 
 /* Pending */
 .badge.order-status-5 {
-    background-color: #daa520;
-    color: var(--bs-black);
+    background-color: #fff4d1;
+    color: #7a5600;
 }

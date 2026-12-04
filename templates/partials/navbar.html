@@ -1,62 +1,80 @@
-<nav class="navbar navbar-expand-md bg-body border-bottom">
-    <div class="container">
-        <a class="navbar-brand fw-semibold" href="{% url 'events:events' %}">Ingressos</a>
+{% with view_name=request.resolver_match.view_name namespace=request.resolver_match.namespace %}
+    <nav class="navbar navbar-expand-md app-navbar">
+        <div class="container app-container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'events:events' %}">
+                <i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>Ingressos
+            </a>
 
-        <button
-            aria-controls="main-navigation"
-            aria-expanded="false"
-            aria-label="Alternar navegação"
-            class="navbar-toggler"
-            data-bs-target="#main-navigation"
-            data-bs-toggle="collapse"
-            type="button"
-        >
-            <span class="navbar-toggler-icon"></span>
-        </button>
+            <button
+                aria-controls="main-navigation"
+                aria-expanded="false"
+                aria-label="Alternar navegação"
+                class="navbar-toggler"
+                data-bs-target="#main-navigation"
+                data-bs-toggle="collapse"
+                type="button"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-        <div class="collapse navbar-collapse" id="main-navigation">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'events:events' %}">Eventos</a>
-                </li>
-                {% if user.is_authenticated %}
+            <div class="collapse navbar-collapse" id="main-navigation">
+                <ul class="navbar-nav mx-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'orders:orders' %}">Meus pedidos</a>
-                    </li>
-                {% endif %}
-                {% if user.is_staff %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'events:manage-events' %}">
-                            Gerenciar eventos
+                        <a
+                            class="nav-link {% if view_name == 'events:events' or view_name == 'events:event' %}active{% endif %}"
+                            href="{% url 'events:events' %}"
+                        >
+                            Eventos
                         </a>
                     </li>
-                {% endif %}
-            </ul>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a
+                                class="nav-link {% if namespace == 'orders' %}active{% endif %}"
+                                href="{% url 'orders:orders' %}"
+                            >
+                                Meus pedidos
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if user.is_staff %}
+                        <li class="nav-item">
+                            <a
+                                class="nav-link {% if namespace == 'events' and view_name != 'events:events' and view_name != 'events:event' %}active{% endif %}"
+                                href="{% url 'events:manage-events' %}"
+                            >
+                                Gerenciar eventos
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
 
-            <ul class="navbar-nav align-items-md-center gap-md-2">
-                {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <span class="navbar-text">Olá, {{ user.get_username }}</span>
-                    </li>
-                    <li class="nav-item">
-                        <form method="post" action="{% url 'accounts:logout' %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">
-                                Sair
-                            </button>
-                        </form>
-                    </li>
-                {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'accounts:login' %}">Entrar</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-primary btn-sm" href="{% url 'accounts:signup' %}">
-                            Criar conta
-                        </a>
-                    </li>
-                {% endif %}
-            </ul>
+                <ul class="navbar-nav align-items-start align-items-md-center gap-2 pb-3 pb-md-0">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item d-flex align-items-center gap-2">
+                            <span class="avatar" aria-hidden="true">{{ user.get_username|slice:':1' }}</span>
+                            <span class="navbar-text">Olá, {{ user.get_username }}</span>
+                        </li>
+                        <li class="nav-item">
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                    Sair
+                                </button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:login' %}">Entrar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary btn-sm" href="{% url 'accounts:signup' %}">
+                                Criar conta
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
+{% endwith %}

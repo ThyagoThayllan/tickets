@@ -3,88 +3,105 @@
 {% block title %}{{ event.name }}{% endblock %}
 
 {% block content %}
-    <a class="d-inline-block mb-3 text-decoration-none" href="{% url 'events:events' %}">
-        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar
+    <a class="back-link" href="{% url 'events:events' %}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>Voltar
     </a>
 
-    <div class="row g-4">
+    <h1 class="page-title mb-3">{{ event.name }}</h1>
+
+    {% if event.image %}
+        <img alt="{{ event.name }}" class="event-banner" src="{{ event.image.url }}">
+    {% endif %}
+
+    <div class="row g-4 g-lg-5">
         <div class="col-12 col-lg-7">
-            {% if event.image %}
-                <img alt="{{ event.name }}" class="img-fluid rounded mb-4" src="{{ event.image.url }}">
+            <div class="event-facts">
+                <div class="event-fact">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    <div>
+                        <div class="fw-semibold">Data e hora</div>
+                        <div class="text-body-secondary">{{ event.starts_at|date:'d/m/Y H:i' }}</div>
+                    </div>
+                </div>
+                <div class="event-fact">
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                    <div>
+                        <div class="fw-semibold">Local</div>
+                        <div class="text-body-secondary">{{ event.venue }}</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if event.description %}
+                <h2 class="section-title mb-3">Sobre o evento</h2>
+                <div class="text-break">{{ event.description|linebreaks }}</div>
             {% endif %}
-
-            <h1 class="h3">{{ event.name }}</h1>
-            <p class="text-body-secondary mb-1">{{ event.starts_at|date:'d/m/Y H:i' }}</p>
-            <p class="text-body-secondary">{{ event.venue }}</p>
-
-            {{ event.description|linebreaks }}
         </div>
 
         <div class="col-12 col-lg-5">
-            <div class="card shadow-sm">
-                <div class="card-header">
-                    <h2 class="h5 mb-0">Ingressos</h2>
-                </div>
+            <div class="card card-floating sticky-panel">
+                <div class="card-body p-4">
+                    <h2 class="section-title mb-3">Ingressos</h2>
 
-                <div class="alert alert-danger rounded-0 mb-0 d-none" id="purchase-error" role="alert"></div>
+                    <div class="alert alert-danger d-none" id="purchase-error" role="alert"></div>
 
-                {% if event.starts_at < now %}
-                    <div class="card-body text-body-secondary">
-                        Este evento já foi encerrado. Os ingressos não estão mais à venda.
-                    </div>
-                {% else %}
-                    <ul class="list-group list-group-flush">
-                        {% for ticket_batch in ticket_batches %}
-                            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
-                                <div>
-                                    <div class="fw-semibold">{{ ticket_batch.name }}</div>
-                                    <div>R$ {{ ticket_batch.price }}</div>
-                                    {% if ticket_batch.quantity_available %}
-                                        <div class="small text-body-secondary">
-                                            {{ ticket_batch.quantity_available }} disponíveis
-                                        </div>
-                                    {% endif %}
-                                </div>
+                    {% if event.starts_at < now %}
+                        <p class="text-body-secondary mb-0">
+                            Este evento já foi encerrado. Os ingressos não estão mais à venda.
+                        </p>
+                    {% else %}
+                        <ul class="list-unstyled mb-0">
+                            {% for ticket_batch in ticket_batches %}
+                                <li class="ticket-option d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                    <div>
+                                        <div class="fw-semibold">{{ ticket_batch.name }}</div>
+                                        <div class="fs-5 fw-bold">R$ {{ ticket_batch.price }}</div>
+                                        {% if ticket_batch.quantity_available %}
+                                            <div class="small text-body-secondary">
+                                                {{ ticket_batch.quantity_available }} disponíveis
+                                            </div>
+                                        {% endif %}
+                                    </div>
 
-                                {% if not ticket_batch.quantity_available %}
-                                    <span class="badge text-bg-secondary">Esgotado</span>
-                                {% elif user.is_authenticated %}
-                                    <form
-                                        action="{% url 'orders:order-create' %}"
-                                        class="purchase-form d-flex gap-2"
-                                        method="post"
-                                    >
-                                        {% csrf_token %}
-                                        <input name="ticket_batch_uuid" type="hidden" value="{{ ticket_batch.uuid }}">
-                                        <input
-                                            aria-label="Quantidade de ingressos {{ ticket_batch.name }}"
-                                            class="form-control form-control-sm"
-                                            max="{{ max_tickets_per_order }}"
-                                            min="1"
-                                            name="quantity"
-                                            required
-                                            style="width: 5rem;"
-                                            type="number"
-                                            value="1"
+                                    {% if not ticket_batch.quantity_available %}
+                                        <span class="badge badge-neutral">Esgotado</span>
+                                    {% elif user.is_authenticated %}
+                                        <form
+                                            action="{% url 'orders:order-create' %}"
+                                            class="purchase-form d-flex gap-2"
+                                            method="post"
                                         >
-                                        <button type="submit" class="btn btn-primary btn-sm">Comprar</button>
-                                    </form>
-                                {% else %}
-                                    <a
-                                        class="btn btn-outline-primary btn-sm"
-                                        href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
-                                    >
-                                        Entrar para comprar
-                                    </a>
-                                {% endif %}
-                            </li>
-                        {% empty %}
-                            <li class="list-group-item text-body-secondary py-3">
-                                Nenhum ingresso à venda no momento.
-                            </li>
-                        {% endfor %}
-                    </ul>
-                {% endif %}
+                                            {% csrf_token %}
+                                            <input name="ticket_batch_uuid" type="hidden" value="{{ ticket_batch.uuid }}">
+                                            <input
+                                                aria-label="Quantidade de ingressos {{ ticket_batch.name }}"
+                                                class="form-control quantity-input"
+                                                max="{{ max_tickets_per_order }}"
+                                                min="1"
+                                                name="quantity"
+                                                required
+                                                type="number"
+                                                value="1"
+                                            >
+                                            <button type="submit" class="btn btn-primary btn-sm">Comprar</button>
+                                        </form>
+                                    {% else %}
+                                        <a
+                                            class="btn btn-outline-secondary btn-sm"
+                                            href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
+                                        >
+                                            Entrar para comprar
+                                        </a>
+                                    {% endif %}
+                                </li>
+                            {% empty %}
+                                <li class="ticket-option text-body-secondary">
+                                    Nenhum ingresso à venda no momento.
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>

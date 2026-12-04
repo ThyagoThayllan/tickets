@@ -7,15 +7,15 @@
     <div class="row justify-content-center">
         <div class="col-12 col-lg-8">
             <a
-                class="d-inline-block mb-3 text-decoration-none"
+                class="back-link"
                 href="{% url 'events:manage-events' %}"
             >
-                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Voltar
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>Voltar
             </a>
 
-            <div class="card shadow-sm">
+            <div class="card">
                 <div class="card-body p-4">
-                    <h1 class="h4 mb-4">
+                    <h1 class="page-title mb-4">
                         {% if event %}Editar evento{% else %}Novo evento{% endif %}
                     </h1>
 
@@ -111,10 +111,10 @@
     {% if event %}
         <div class="row justify-content-center mt-4">
             <div class="col-12 col-lg-8">
-                <div class="card shadow-sm">
+                <div class="card">
                     <div class="card-body p-4">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                            <h2 class="h5 mb-0">Lotes de ingressos</h2>
+                            <h2 class="section-title mb-0">Lotes de ingressos</h2>
                             <button
                                 class="btn btn-primary btn-sm"
                                 data-bs-target="#create-batch-modal"
@@ -128,7 +128,7 @@
 
                     {% with ticket_batches=event.ticket_batches.all %}
                         {% if ticket_batches %}
-                            <div class="table-responsive">
+                            <div class="table-card table-responsive">
                                 <table class="table table-hover align-middle mb-0">
                                     <thead>
                                         <tr>
@@ -151,14 +151,15 @@
                                                 <td>{{ ticket_batch.quantity_available }}</td>
                                                 <td>
                                                     {% if ticket_batch.is_active %}
-                                                        <span class="badge text-bg-success">Ativo</span>
+                                                        <span class="badge badge-positive">Ativo</span>
                                                     {% else %}
-                                                        <span class="badge text-bg-secondary">Inativo</span>
+                                                        <span class="badge badge-neutral">Inativo</span>
                                                     {% endif %}
                                                 </td>
                                                 <td class="text-end text-nowrap">
                                                     <button
-                                                        class="btn btn-outline-primary btn-sm"
+                                                        aria-label="Editar {{ ticket_batch.name }}"
+                                                        class="btn btn-icon"
                                                         data-bs-target="#update-batch-modal"
                                                         data-bs-toggle="modal"
                                                         data-batch-is-active="{{ ticket_batch.is_active|yesno:'true,false' }}"
@@ -166,19 +167,22 @@
                                                         data-batch-price="{{ ticket_batch.price|unlocalize }}"
                                                         data-batch-quantity-total="{{ ticket_batch.quantity_total|unlocalize }}"
                                                         data-update-url="{% url 'events:ticket-batch-update' ticket_batch.uuid %}"
+                                                        title="Editar"
                                                         type="button"
                                                     >
-                                                        Editar
+                                                        <i class="bi bi-pencil" aria-hidden="true"></i>
                                                     </button>
                                                     <button
-                                                        class="btn btn-outline-danger btn-sm"
+                                                        aria-label="Excluir {{ ticket_batch.name }}"
+                                                        class="btn btn-icon btn-icon-danger"
                                                         data-bs-target="#delete-batch-modal"
                                                         data-bs-toggle="modal"
                                                         data-delete-url="{% url 'events:ticket-batch-delete' ticket_batch.uuid %}"
                                                         data-batch-name="{{ ticket_batch.name }}"
+                                                        title="Excluir"
                                                         type="button"
                                                     >
-                                                        Excluir
+                                                        <i class="bi bi-trash" aria-hidden="true"></i>
                                                     </button>
                                                 </td>
                                             </tr>

@@ -4,12 +4,14 @@
 
 {% block content %}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <h1 class="h3 mb-0">Gerenciar eventos</h1>
-        <a class="btn btn-primary" href="{% url 'events:event-create' %}">Novo evento</a>
+        <h1 class="page-title mb-0">Gerenciar eventos</h1>
+        <a class="btn btn-primary" href="{% url 'events:event-create' %}">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Novo evento
+        </a>
     </div>
 
     {% if events %}
-        <div class="card shadow-sm">
+        <div class="table-card">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
@@ -29,19 +31,18 @@
                                     {% if event.image %}
                                         <img
                                             alt="{{ event.name }}"
-                                            class="rounded"
-                                            height="48"
+                                            class="table-thumb"
                                             src="{{ event.image.url }}"
-                                            style="object-fit: cover;"
-                                            width="72"
                                         >
                                     {% else %}
-                                        <span class="text-body-secondary small">Sem imagem</span>
+                                        <span class="table-thumb photo-placeholder" role="img" aria-label="Sem imagem">
+                                            <i class="bi bi-image" aria-hidden="true"></i>
+                                        </span>
                                     {% endif %}
                                 </td>
                                 <td>
                                     <a
-                                        class="text-decoration-none"
+                                        class="fw-semibold text-decoration-none"
                                         href="{% url 'events:event-update' event.uuid %}"
                                     >
                                         {{ event.name }}
@@ -51,15 +52,15 @@
                                 <td>{{ event.venue }}</td>
                                 <td>
                                     {% if event.is_active %}
-                                        <span class="badge text-bg-success">Ativo</span>
+                                        <span class="badge badge-positive">Ativo</span>
                                     {% else %}
-                                        <span class="badge text-bg-secondary">Inativo</span>
+                                        <span class="badge badge-neutral">Inativo</span>
                                     {% endif %}
                                 </td>
                                 <td class="text-end text-nowrap">
                                     <a
                                         aria-label="Editar {{ event.name }}"
-                                        class="btn btn-outline-primary btn-sm"
+                                        class="btn btn-icon"
                                         href="{% url 'events:event-update' event.uuid %}"
                                         title="Editar"
                                     >
@@ -67,7 +68,7 @@
                                     </a>
                                     <button
                                         aria-label="Excluir {{ event.name }}"
-                                        class="btn btn-outline-danger btn-sm"
+                                        class="btn btn-icon btn-icon-danger"
                                         data-bs-target="#delete-event-modal"
                                         data-bs-toggle="modal"
                                         data-delete-url="{% url 'events:event-delete' event.uuid %}"
@@ -85,8 +86,9 @@
             </div>
         </div>
     {% else %}
-        <div class="text-center text-body-secondary py-5">
-            <p class="mb-3">Nenhum evento cadastrado ainda.</p>
+        <div class="empty-state">
+            <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+            <p class="text-body-secondary mb-3">Nenhum evento cadastrado ainda.</p>
             <a class="btn btn-primary" href="{% url 'events:event-create' %}">
                 Cadastrar o primeiro evento
             </a>
